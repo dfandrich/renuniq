@@ -40,11 +40,11 @@ class TestRenuniq(unittest.TestCase):
         ft = time.mktime(time.strptime('20210102', '%Y%m%d'))
         for name in ('file4.x', 'file6.x', 'file10.x', 'file7572', 'a', 'b'):
             path = os.path.join(self.staging_dir.name, name)
-            with open(path, 'w'):
+            with open(path, 'w', encoding='utf-8'):
                 pass  # just create an empty file
             os.utime(path, times=(ft, ft))  # set a known mtime
 
-        with open(os.path.join(self.staging_dir.name, 'withdata'), 'w') as f:
+        with open(os.path.join(self.staging_dir.name, 'withdata'), 'w', encoding='utf-8') as f:
             f.write('withdata')
 
         # Make sure the user's config file is ignored
@@ -67,7 +67,7 @@ class TestRenuniq(unittest.TestCase):
     def write_config_file(self):
         """Write a .renuniqrc test file with known contents."""
         path = os.path.join(self.staging_dir.name, '.renuniqrc')
-        with open(path, 'w') as f:
+        with open(path, 'w', encoding='utf-8') as f:
             f.write(textwrap.dedent("""\
                 default_template = "DT_%{NUM}"
                 default_template_single = "DTS_%{NUM}"
@@ -180,7 +180,7 @@ class TestRenuniq(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertFilesEqual(
             ['TST_file4.x', 'TST_withdata', 'a', 'b', 'file10.x', 'file6.x', 'file7572'])
-        with open('TST_withdata') as f:
+        with open('TST_withdata', encoding='utf-8') as f:
             self.assertEqual(f.read(), 'withdata')
 
     def test_dry_run(self):
@@ -256,7 +256,7 @@ class TestRenuniq(unittest.TestCase):
         # Create more files to get to at least 10
         for name in ('c', 'd', 'e'):
             path = os.path.join(self.staging_dir.name, name)
-            with open(path, 'w'):
+            with open(path, 'w', encoding='utf-8'):
                 pass  # just create an empty file
 
         rc = renuniq.rename(['UNITTEST', '-t', 'RENAMED_%{NUM}', 'a', 'b', 'c', 'd', 'e',
@@ -329,7 +329,7 @@ class TestRenuniq(unittest.TestCase):
         # Create some names that need special quoting
         for name in ('d-quote"', "s-quote'", 'redirect<'):
             path = os.path.join(self.staging_dir.name, name)
-            with open(path, 'w'):
+            with open(path, 'w', encoding='utf-8'):
                 pass  # just create an empty file
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
@@ -384,7 +384,7 @@ class TestRenuniq(unittest.TestCase):
         # make sure a config file in the XDG dir loads, too
         configdir = os.path.join(self.staging_dir.name, 'xdg-config')
         os.mkdir(configdir)
-        with open(os.path.join(configdir, 'renuniqrc'), 'w') as f:
+        with open(os.path.join(configdir, 'renuniqrc'), 'w', encoding='utf-8') as f:
             f.write('default_template_single = "FOUND_CONFIG_%{NUM}"')
 
         rc = renuniq.rename(['UNITTEST', 'a'])
